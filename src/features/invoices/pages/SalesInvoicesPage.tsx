@@ -17,6 +17,7 @@ import { DataTable, type DataTableColumn } from "@/components/tables/DataTable"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/select"
 import { useDistributors } from "@/features/distributors/hooks/useDistributors"
 import { useDownloadInvoicePdf, useSalesInvoices } from "@/features/invoices/hooks/useInvoices"
+import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog"
 import type { SalesInvoice } from "@/features/invoices/types/invoice.types"
 import { formatInvoiceDate, formatInvoiceMoney } from "@/features/invoices/utils/invoice-format"
 
@@ -26,6 +27,7 @@ export function SalesInvoicesPage() {
   const navigate = useNavigate()
   const [search, setSearch] = useState("")
   const [distributorId, setDistributorId] = useState("")
+  const [paymentDistributorId, setPaymentDistributorId] = useState<string | null>(null)
   const distributorsQuery = useDistributors()
   const invoiceQuery = useSalesInvoices({ distributor_id: distributorId || undefined })
   const download = useDownloadInvoicePdf()
@@ -87,9 +89,9 @@ export function SalesInvoicesPage() {
               <Eye aria-hidden="true" />
               View details
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => navigate("/payments")}>
+            <DropdownMenuItem onClick={() => setPaymentDistributorId(invoice.distributor_id)}>
               <CreditCard aria-hidden="true" />
-              Open payments
+              Record party payment
             </DropdownMenuItem>
             <DropdownMenuItem
               disabled={download.isPending}
@@ -222,6 +224,15 @@ export function SalesInvoicesPage() {
             </p>
           )}
         </>
+      )}
+      {paymentDistributorId && (
+        <RecordPaymentDialog
+          distributorId={paymentDistributorId}
+          onOpenChange={(open) => {
+            if (!open) setPaymentDistributorId(null)
+          }}
+          open
+        />
       )}
     </section>
   )

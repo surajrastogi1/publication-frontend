@@ -1,4 +1,5 @@
-import { Link, useNavigate, useParams } from "react-router-dom"
+import { useState } from "react"
+import { useNavigate, useParams } from "react-router-dom"
 import { ArrowLeft, Download, Printer, RefreshCw } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { EmptyState } from "@/components/common/EmptyState"
@@ -13,10 +14,12 @@ import {
 import { formatInvoiceDate, formatInvoiceMoney } from "@/features/invoices/utils/invoice-format"
 import { usePublication } from "@/features/publications/hooks/usePublications"
 import { useSeriesById } from "@/features/series/hooks/useSeries"
+import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog"
 
 export function SalesInvoiceDetailPage() {
   const { invoiceId = "" } = useParams<{ invoiceId: string }>()
   const navigate = useNavigate()
+  const [recordPaymentOpen, setRecordPaymentOpen] = useState(false)
   const invoiceQuery = useSalesInvoiceById(invoiceId)
   const invoice = invoiceQuery.data
   const distributorQuery = useDistributor(invoice?.distributor_id ?? "")
@@ -74,8 +77,8 @@ export function SalesInvoiceDetailPage() {
               <Printer aria-hidden="true" />
               Print
             </Button>
-            <Button render={<Link to="/payments" />} size="sm" variant="outline">
-              Payments
+            <Button onClick={() => setRecordPaymentOpen(true)} size="sm" variant="outline">
+              Record payment
             </Button>
           </div>
         }
@@ -84,7 +87,7 @@ export function SalesInvoiceDetailPage() {
       />
 
       <p className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-muted-foreground print:hidden">
-        The API does not return invoice or payment status. Payment management is separate and is not linked to this invoice yet.
+        The payment action records against the distributor ledger only; the API cannot allocate this payment to the displayed invoice or return an invoice payment status.
       </p>
 
       {(distributorQuery.isError || purchaseQuery.isError || publicationQuery.isError) && (
@@ -212,6 +215,13 @@ export function SalesInvoiceDetailPage() {
           </p>
         )}
       </article>
+      {recordPaymentOpen && (
+        <RecordPaymentDialog
+          distributorId={invoice.distributor_id}
+          onOpenChange={setRecordPaymentOpen}
+          open={recordPaymentOpen}
+        />
+      )}
     </section>
   )
 }

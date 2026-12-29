@@ -31,6 +31,8 @@ import type {
 import { formatINR, formatInvoiceDate } from "@/features/dashboard/utils/dashboard-format"
 import { AssignSeriesDialog } from "@/features/series/components/AssignSeriesDialog"
 import { useUnassignDistributorFromSeries } from "@/features/series/hooks/useSeries"
+import { LedgerSummaryCards } from "@/features/ledgers/components/LedgerSummaryCards"
+import { RecordPaymentDialog } from "@/features/payments/components/RecordPaymentDialog"
 
 function RelatedError({ onRetry }: { onRetry: () => void }) {
   return (
@@ -235,6 +237,7 @@ function SalesInvoicesSection({ distributorId }: { distributorId: string }) {
 function FinancialActivitySection({ distributorId }: { distributorId: string }) {
   const ledgerQuery = useDistributorLedger(distributorId)
   const paymentsQuery = useDistributorPayments(distributorId)
+  const [recordPaymentOpen, setRecordPaymentOpen] = useState(false)
 
   const paymentColumns: DataTableColumn<DistributorPayment>[] = [
     {
@@ -256,7 +259,7 @@ function FinancialActivitySection({ distributorId }: { distributorId: string }) 
     },
   ]
 
-  const ledgerEntries = ledgerQuery.data?.entries.slice(0, 10) ?? []
+  const ledgerEntries = ledgerQuery.data?.entries.slice(-10).reverse() ?? []
   const ledgerColumns: DataTableColumn<(typeof ledgerEntries)[number]>[] = [
     {
       header: "Date",
@@ -290,37 +293,54 @@ function FinancialActivitySection({ distributorId }: { distributorId: string }) 
           <CardTitle>Ledger & payments</CardTitle>
           <CardDescription>Distributor balance and recent payment activity.</CardDescription>
         </div>
-        <Button render={<Link to="/ledgers" />} size="sm" variant="outline">
-          View ledgers
-        </Button>
+        <div className="flex gap-2">
+          <Button onClick={() => setRecordPaymentOpen(true)} size="sm">
+            <CreditCard aria-hidden="true" />
+            Record payment
+          </Button>
+          <Button
+            render={<Link to={`/ledgers?party_type=distributor&party_id=${encodeURIComponent(distributorId)}`} />}
+            size="sm"
+            variant="outline"
+          >
+            View ledger
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="space-y-6 pt-0">
         <section aria-label="Ledger summary" className="space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-medium">Current ledger balance</h3>
-            {ledgerQuery.data && (
-              <p className="text-xl font-semibold tabular-nums">
-                {formatAmount(ledgerQuery.data.current_balance)}
-              </p>
-            )}
-          </div>
           {ledgerQuery.isLoading ? (
             <TableSkeleton rows={2} columns={5} />
           ) : ledgerQuery.isError ? (
             <RelatedError onRetry={() => void ledgerQuery.refetch()} />
-          ) : ledgerEntries.length > 0 ? (
-            <div className="overflow-x-auto">
-              <DataTable
-                columns={ledgerColumns}
-                data={ledgerEntries}
-                getRowId={(entry) => entry.id}
+          ) : ledgerQuery.data ? (
+            <>
+              <LedgerSummaryCards
+                isDateFiltered={false}
+                partyType="distributor"
+                summary={ledgerQuery.data}
               />
-            </div>
+              {ledgerEntries.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <DataTable
+                    columns={ledgerColumns}
+                    data={ledgerEntries}
+                    getRowId={(entry) => entry.id}
+                  />
+                </div>
+              ) : (
+                <EmptyState
+                  description="No ledger entries have been recorded for this distributor."
+                  icon={CreditCard}
+                  title="No ledger activity"
+                />
+              )}
+            </>
           ) : (
             <EmptyState
-              description="No ledger entries have been recorded for this distributor."
+              description="The distributor ledger has no summary."
               icon={CreditCard}
-              title="No ledger activity"
+              title="No ledger data"
             />
           )}
         </section>
@@ -348,6 +368,13 @@ function FinancialActivitySection({ distributorId }: { distributorId: string }) 
           )}
         </section>
       </CardContent>
+      {recordPaymentOpen && (
+        <RecordPaymentDialog
+          distributorId={distributorId}
+          onOpenChange={setRecordPaymentOpen}
+          open={recordPaymentOpen}
+        />
+      )}
     </Card>
   )
 }

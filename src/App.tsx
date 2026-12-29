@@ -19,6 +19,8 @@ import { SalesInvoicesPage } from "@/features/invoices/pages/SalesInvoicesPage"
 import { CreateSalesInvoicePage } from "@/features/invoices/pages/CreateSalesInvoicePage"
 import { SalesInvoiceDetailPage } from "@/features/invoices/pages/SalesInvoiceDetailPage"
 import { DiscountsPage } from "@/features/discounts/pages/DiscountsPage"
+import { LedgersPage } from "@/features/ledgers/pages/LedgersPage"
+import { PaymentsPage } from "@/features/payments/pages/PaymentsPage"
 import { ProtectedRoute } from "@/routes/ProtectedRoute"
 import { PublicOnlyRoute } from "@/routes/PublicOnlyRoute"
 
@@ -49,6 +51,8 @@ const pages = navGroups.flatMap((group) => group.items)
     && page.href !== "/invoices/upload"
     && page.href !== "/invoices/purchase"
     && page.href !== "/invoices/sales"
+    && page.href !== "/ledgers"
+    && page.href !== "/payments"
     && page.href !== "/discounts")
 
 function App() {
@@ -80,6 +84,8 @@ function App() {
           <Route path="invoices/sales" element={<SalesInvoicesPage />} />
           <Route path="invoices/sales/new" element={<CreateSalesInvoicePage />} />
           <Route path="invoices/sales/:invoiceId" element={<SalesInvoiceDetailPage />} />
+          <Route path="ledgers" element={<LedgersPage />} />
+          <Route path="payments" element={<PaymentsPage />} />
           <Route path="discounts" element={<DiscountsPage />} />
           {pages.map((page) => (
             <Route

@@ -1,3 +1,8 @@
+import type {
+  LedgerEntry,
+  PartyLedgerSummary,
+} from "@/features/ledgers/types/ledger.types"
+
 export interface Distributor {
   id: string
   name: string
@@ -95,28 +100,8 @@ export interface DistributorPayment {
   created_at: string
 }
 
-export interface DistributorLedgerEntry {
-  id: string
-  party_type: string
-  party_id: string
-  transaction_type: string
-  transaction_id: string
-  debit: DistributorAmount
-  credit: DistributorAmount
-  running_balance: DistributorAmount
-  transaction_date: string
-  description: string | null
-  created_at: string
-}
-
-export interface DistributorLedger {
-  party_type: "publication" | "distributor"
-  party_id: string
-  total_debit: DistributorAmount
-  total_credit: DistributorAmount
-  current_balance: DistributorAmount
-  entries: DistributorLedgerEntry[]
-}
+export type DistributorLedgerEntry = LedgerEntry
+export type DistributorLedger = PartyLedgerSummary
 
 export interface AssignedSeries {
   assignment: DistributorSeriesAssignment
