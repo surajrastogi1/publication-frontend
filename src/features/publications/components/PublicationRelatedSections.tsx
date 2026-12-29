@@ -177,6 +177,19 @@ function PurchaseInvoicesSection({ publicationId }: { publicationId: string }) {
       header: "Status",
       cell: (invoice) => <InvoiceStatus status={invoice.extraction_status} />,
     },
+    {
+      header: "",
+      className: "text-right",
+      cell: (invoice) => (
+        <Button
+          render={<Link to={`/invoices/review/${invoice.id}`} />}
+          size="sm"
+          variant="outline"
+        >
+          View / review
+        </Button>
+      ),
+    },
   ]
 
   return (
@@ -192,7 +205,7 @@ function PurchaseInvoicesSection({ publicationId }: { publicationId: string }) {
       </CardHeader>
       <CardContent className="pt-0">
         {isLoading ? (
-          <TableSkeleton rows={3} columns={4} />
+          <TableSkeleton rows={3} columns={5} />
         ) : isError ? (
           <SectionError onRetry={() => void refetch()} />
         ) : data && data.length > 0 ? (

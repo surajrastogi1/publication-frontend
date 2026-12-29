@@ -57,6 +57,64 @@ export interface PurchaseInvoice {
   items: PurchaseInvoiceItem[]
 }
 
+export type SalesInvoiceAmount = string | number
+
+export interface SalesInvoiceItem {
+  id: string
+  book_name: string
+  isbn: string | null
+  quantity: number
+  mrp: SalesInvoiceAmount
+  discount_percent: SalesInvoiceAmount
+  net_unit_price: SalesInvoiceAmount
+  line_total: SalesInvoiceAmount
+}
+
+export interface SalesInvoiceItemDiscountOverride {
+  purchase_invoice_item_id: string
+  discount_percent: SalesInvoiceAmount
+}
+
+export interface SalesInvoice {
+  id: string
+  purchase_invoice_id: string
+  distributor_id: string
+  series_id: string | null
+  document_id: string | null
+  invoice_number: string
+  invoice_date: string
+  applied_discount_percent: SalesInvoiceAmount
+  subtotal: SalesInvoiceAmount
+  tax_amount: SalesInvoiceAmount
+  total_amount: SalesInvoiceAmount
+  gross_margin: SalesInvoiceAmount
+  notes: string | null
+  created_at: string
+  updated_at: string
+  items: SalesInvoiceItem[]
+}
+
+export interface SalesInvoiceCreatePayload {
+  purchase_invoice_id: string
+  distributor_id: string
+  series_id?: string | null
+  invoice_number: string
+  invoice_date: string
+  applied_discount_percent: SalesInvoiceAmount
+  tax_amount?: SalesInvoiceAmount
+  item_overrides?: SalesInvoiceItemDiscountOverride[]
+  notes?: string | null
+}
+
+export interface InvoiceListParams {
+  publication_id?: string
+  extraction_status?: InvoiceExtractionStatus
+  distributor_id?: string
+  purchase_invoice_id?: string
+  skip?: number
+  limit?: number
+}
+
 export interface PurchaseInvoiceReviewUpdate {
   invoice_number?: string | null
   invoice_date?: string | null
@@ -74,6 +132,11 @@ export type PurchaseInvoiceConfirmPayload =
 export interface InvoicePdfDownload {
   blob: Blob
   document: InvoiceDocument
+}
+
+export interface DownloadedInvoicePdf {
+  blob: Blob
+  fileName: string
 }
 
 export interface ExtractInvoiceRequest {

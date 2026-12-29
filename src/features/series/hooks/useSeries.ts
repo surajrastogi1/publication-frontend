@@ -63,9 +63,10 @@ function mutationErrorMessage(error: unknown, action: string) {
   return `Unable to ${action} ${subject}. Please try again.`
 }
 
-export function useSeries(search = "", publicationId = "") {
+export function useSeries(search = "", publicationId = "", enabled = true) {
   return useInfiniteQuery({
     queryKey: seriesQueryKeys.list(search.trim(), publicationId),
+    enabled,
     initialPageParam: 0,
     queryFn: ({ pageParam }) => getSeriesList({
       search: search.trim() || undefined,

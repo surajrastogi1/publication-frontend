@@ -181,6 +181,19 @@ function SalesInvoicesSection({ distributorId }: { distributorId: string }) {
       className: "text-right",
       cell: (invoice) => <span className="tabular-nums">{formatAmount(invoice.total_amount)}</span>,
     },
+    {
+      header: "",
+      className: "text-right",
+      cell: (invoice) => (
+        <Button
+          render={<Link to={`/invoices/sales/${invoice.id}`} />}
+          size="sm"
+          variant="outline"
+        >
+          View details
+        </Button>
+      ),
+    },
   ]
 
   return (
@@ -196,7 +209,7 @@ function SalesInvoicesSection({ distributorId }: { distributorId: string }) {
       </CardHeader>
       <CardContent className="pt-0">
         {isLoading ? (
-          <TableSkeleton rows={3} columns={3} />
+          <TableSkeleton rows={3} columns={4} />
         ) : isError ? (
           <RelatedError onRetry={() => void refetch()} />
         ) : data && data.length > 0 ? (

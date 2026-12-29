@@ -2,6 +2,7 @@ import axios from "axios"
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
+import { publicationQueryKeys } from "@/features/publications/hooks/usePublications"
 import { invoiceQueryKeys } from "@/features/invoices/query-keys"
 import {
   extractUploadedInvoice,
@@ -62,6 +63,7 @@ export function useInvoiceUpload() {
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.recentUploads }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: publicationQueryKeys.all }),
       ])
 
       toast.success(

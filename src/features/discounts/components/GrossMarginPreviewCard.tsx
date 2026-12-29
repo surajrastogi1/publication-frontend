@@ -15,11 +15,19 @@ import {
   getMarginBreakdown,
 } from "@/features/discounts/utils/margin-format"
 import { formatCentsAsInr } from "@/features/invoices/utils/invoice-totals"
-import type { DecimalValue } from "@/features/discounts/types/discount.types"
+import type {
+  DecimalValue,
+  ItemDiscountOverride,
+} from "@/features/discounts/types/discount.types"
 
 interface GrossMarginPreviewCardProps {
   purchaseInvoiceId: string | null
   hasItems: boolean
+  appliedDiscountPercent?: string
+  taxAmount?: string
+  itemOverrides?: ItemDiscountOverride[]
+  onAppliedDiscountPercentChange?: (value: string) => void
+  onTaxAmountChange?: (value: string) => void
 }
 
 const LOW_MARGIN_THRESHOLD_BASIS_POINTS = 100n
@@ -35,20 +43,33 @@ function formatPercent(value: DecimalValue) {
 export function GrossMarginPreviewCard({
   purchaseInvoiceId,
   hasItems,
+  appliedDiscountPercent,
+  taxAmount: controlledTaxAmount,
+  itemOverrides = [],
+  onAppliedDiscountPercentChange,
+  onTaxAmountChange,
 }: GrossMarginPreviewCardProps) {
-  const [discountPercent, setDiscountPercent] = useState("0")
-  const [taxAmount, setTaxAmount] = useState("0")
+  const [internalDiscountPercent, setInternalDiscountPercent] = useState("0")
+  const [internalTaxAmount, setInternalTaxAmount] = useState("0")
+  const discountPercent = appliedDiscountPercent ?? internalDiscountPercent
+  const taxAmount = controlledTaxAmount ?? internalTaxAmount
+  const itemOverridesKey = JSON.stringify(itemOverrides)
   const [debouncedValues, setDebouncedValues] = useState({
     discountPercent: "0",
     taxAmount: "0",
+    itemOverrides: "[]",
   })
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
-      setDebouncedValues({ discountPercent, taxAmount })
+      setDebouncedValues({
+        discountPercent,
+        taxAmount,
+        itemOverrides: itemOverridesKey,
+      })
     }, 300)
     return () => window.clearTimeout(timer)
-  }, [discountPercent, taxAmount])
+  }, [discountPercent, itemOverridesKey, taxAmount])
 
   const currentValues = useMemo(() => {
     if (!purchaseInvoiceId) return null
@@ -56,9 +77,10 @@ export function GrossMarginPreviewCard({
       purchase_invoice_id: purchaseInvoiceId,
       applied_discount_percent: discountPercent,
       tax_amount: taxAmount,
+      item_overrides: itemOverrides,
     })
     return parsed.success ? parsed.data : null
-  }, [discountPercent, purchaseInvoiceId, taxAmount])
+  }, [discountPercent, itemOverrides, purchaseInvoiceId, taxAmount])
 
   const debouncedRequest = useMemo(() => {
     if (!purchaseInvoiceId || !hasItems) return null
@@ -66,6 +88,7 @@ export function GrossMarginPreviewCard({
       purchase_invoice_id: purchaseInvoiceId,
       applied_discount_percent: debouncedValues.discountPercent,
       tax_amount: debouncedValues.taxAmount,
+      item_overrides: JSON.parse(debouncedValues.itemOverrides),
     })
     return parsed.success ? toDiscountCalculationRequest(parsed.data) : null
   }, [debouncedValues, hasItems, purchaseInvoiceId])
@@ -73,6 +96,7 @@ export function GrossMarginPreviewCard({
   const previewQuery = usePricingPreview(debouncedRequest)
   const isDebouncing = discountPercent !== debouncedValues.discountPercent
     || taxAmount !== debouncedValues.taxAmount
+    || itemOverridesKey !== debouncedValues.itemOverrides
   const discountError = discountPreviewSchema.shape.applied_discount_percent
     .safeParse(discountPercent)
   const taxError = discountPreviewSchema.shape.tax_amount.safeParse(taxAmount)
@@ -91,7 +115,7 @@ export function GrossMarginPreviewCard({
       <CardHeader>
         <CardTitle>Gross margin preview</CardTitle>
         <CardDescription>
-          The backend applies this rate uniformly to all invoice items. This preview does not save or assign a discount rule.
+          The backend applies this rate uniformly unless an item override is entered. This preview does not save or assign a discount rule.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -106,7 +130,14 @@ export function GrossMarginPreviewCard({
               id="margin-sale-discount"
               max="100"
               min="0"
-              onChange={(event) => setDiscountPercent(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                if (onAppliedDiscountPercentChange) {
+                  onAppliedDiscountPercentChange(value)
+                } else {
+                  setInternalDiscountPercent(value)
+                }
+              }}
               step="0.01"
               type="number"
               value={discountPercent}
@@ -126,7 +157,14 @@ export function GrossMarginPreviewCard({
               disabled={!purchaseInvoiceId || !hasItems}
               id="margin-tax-amount"
               min="0"
-              onChange={(event) => setTaxAmount(event.target.value)}
+              onChange={(event) => {
+                const value = event.target.value
+                if (onTaxAmountChange) {
+                  onTaxAmountChange(value)
+                } else {
+                  setInternalTaxAmount(value)
+                }
+              }}
               step="0.01"
               type="number"
               value={taxAmount}

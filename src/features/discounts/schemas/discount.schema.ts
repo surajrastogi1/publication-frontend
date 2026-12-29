@@ -14,6 +14,10 @@ export const discountPreviewSchema = z.object({
   purchase_invoice_id: z.uuid("Select a confirmed purchase invoice."),
   applied_discount_percent: discountPercentSchema,
   tax_amount: taxAmountSchema,
+  item_overrides: z.array(z.object({
+    purchase_invoice_item_id: z.uuid(),
+    discount_percent: discountPercentSchema,
+  })).default([]),
 })
 
 export type DiscountPreviewFormValues = z.infer<typeof discountPreviewSchema>
@@ -25,6 +29,6 @@ export function toDiscountCalculationRequest(
     purchase_invoice_id: values.purchase_invoice_id,
     applied_discount_percent: values.applied_discount_percent,
     tax_amount: values.tax_amount,
-    item_overrides: [],
+    item_overrides: values.item_overrides,
   }
 }

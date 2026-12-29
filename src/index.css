@@ -128,3 +128,24 @@
     @apply font-sans;
     }
 }
+
+@media print {
+    body * {
+      visibility: hidden !important;
+    }
+
+    .sales-invoice-print,
+    .sales-invoice-print * {
+      visibility: visible !important;
+    }
+
+    .sales-invoice-print {
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 100%;
+      max-width: none;
+      border: 0;
+      padding: 0;
+      box-shadow: none;
+    }
+}

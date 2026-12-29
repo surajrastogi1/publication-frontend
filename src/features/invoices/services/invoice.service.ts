@@ -1,12 +1,16 @@
 import { api } from "@/lib/axios"
 import type {
   ExtractInvoiceRequest,
+  DownloadedInvoicePdf,
   InvoiceDocument,
+  InvoiceListParams,
   InvoicePdfDownload,
   PurchaseInvoiceConfirmPayload,
   PurchaseInvoice,
   PurchaseInvoiceReviewUpdate,
   RecentInvoiceUpload,
+  SalesInvoice,
+  SalesInvoiceCreatePayload,
 } from "@/features/invoices/types/invoice.types"
 
 interface DocumentListParams {
@@ -15,10 +19,15 @@ interface DocumentListParams {
   limit: number
 }
 
-interface PurchaseInvoiceListParams {
+interface PurchaseInvoiceListParams extends InvoiceListParams {
   skip: number
   limit: number
 }
+
+type SalesInvoiceListParams = Pick<
+  InvoiceListParams,
+  "distributor_id" | "purchase_invoice_id" | "skip" | "limit"
+>
 
 export async function uploadInvoicePdf(
   formData: FormData,
@@ -45,6 +54,26 @@ export async function getPurchaseInvoiceById(invoiceId: string) {
   return data
 }
 
+export async function getPurchaseInvoices(params: PurchaseInvoiceListParams) {
+  const { data } = await api.get<PurchaseInvoice[]>("/purchase-invoices", { params })
+  return data
+}
+
+export async function getSalesInvoices(params: SalesInvoiceListParams) {
+  const { data } = await api.get<SalesInvoice[]>("/sales-invoices", { params })
+  return data
+}
+
+export async function getSalesInvoiceById(invoiceId: string) {
+  const { data } = await api.get<SalesInvoice>(`/sales-invoices/${invoiceId}`)
+  return data
+}
+
+export async function createSalesInvoice(payload: SalesInvoiceCreatePayload) {
+  const { data } = await api.post<SalesInvoice>("/sales-invoices", payload)
+  return data
+}
+
 export async function getInvoicePdfBlob(documentId: string): Promise<InvoicePdfDownload> {
   const [documentResponse, pdfResponse] = await Promise.all([
     api.get<InvoiceDocument>(`/documents/${documentId}`),
@@ -54,6 +83,37 @@ export async function getInvoicePdfBlob(documentId: string): Promise<InvoicePdfD
   return {
     document: documentResponse.data,
     blob: pdfResponse.data,
+  }
+}
+
+function getPdfFileName(contentDisposition: string | undefined, fallback: string) {
+  if (!contentDisposition) return fallback
+  return /filename="?([^";]+)"?/i.exec(contentDisposition)?.[1] ?? fallback
+}
+
+export async function downloadInvoicePdf(
+  type: "purchase" | "sales",
+  invoiceId: string
+): Promise<DownloadedInvoicePdf> {
+  if (type === "purchase") {
+    const invoice = await getPurchaseInvoiceById(invoiceId)
+    if (!invoice.document_id) {
+      throw new Error("This purchase invoice does not have an attached source PDF.")
+    }
+    const { blob, document } = await getInvoicePdfBlob(invoice.document_id)
+    return { blob, fileName: document.file_name }
+  }
+
+  const { data, headers } = await api.get<Blob>(
+    `/sales-invoices/${invoiceId}/pdf`,
+    { responseType: "blob" }
+  )
+  return {
+    blob: data,
+    fileName: getPdfFileName(
+      headers["content-disposition"],
+      `sales_invoice_${invoiceId}.pdf`
+    ),
   }
 }
 

@@ -2,6 +2,7 @@ import axios from "axios"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { discountQueryKeys } from "@/features/discounts/hooks/useDiscounts"
+import { publicationQueryKeys } from "@/features/publications/hooks/usePublications"
 import { invoiceQueryKeys, invoiceReviewQueryKeys } from "@/features/invoices/query-keys"
 import {
   confirmInvoice,
@@ -63,6 +64,7 @@ export function useUpdateExtractedInvoice() {
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.recentUploads }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
         queryClient.invalidateQueries({ queryKey: discountQueryKeys.previews() }),
+        queryClient.invalidateQueries({ queryKey: publicationQueryKeys.all }),
       ])
       toast.success("Invoice corrections saved. Its status is now reviewed.")
     },
@@ -85,6 +87,7 @@ export function useConfirmInvoice() {
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.recentUploads }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
         queryClient.invalidateQueries({ queryKey: discountQueryKeys.previews() }),
+        queryClient.invalidateQueries({ queryKey: publicationQueryKeys.all }),
       ])
       toast.success("Purchase invoice confirmed. It can no longer be edited.")
     },
