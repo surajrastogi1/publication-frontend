@@ -13,7 +13,7 @@ import { PublicationDetailPage } from "@/features/publications/pages/Publication
 import { PublicationsPage } from "@/features/publications/pages/PublicationsPage"
 import { SeriesPage } from "@/features/series/pages/SeriesPage"
 import { InvoiceUploadPage } from "@/features/invoices/pages/InvoiceUploadPage"
-import { InvoiceReviewPlaceholderPage } from "@/features/invoices/pages/InvoiceReviewPlaceholderPage"
+import { InvoiceReviewPage } from "@/features/invoices/pages/InvoiceReviewPage"
 import { ProtectedRoute } from "@/routes/ProtectedRoute"
 import { PublicOnlyRoute } from "@/routes/PublicOnlyRoute"
 
@@ -66,7 +66,7 @@ function App() {
           <Route path="distributors/:distributorId" element={<DistributorDetailPage />} />
           <Route path="series" element={<SeriesPage />} />
           <Route path="invoices/upload" element={<InvoiceUploadPage />} />
-          <Route path="invoices/review/:invoiceId" element={<InvoiceReviewPlaceholderPage />} />
+          <Route path="invoices/review/:invoiceId" element={<InvoiceReviewPage />} />
           {pages.map((page) => (
             <Route
               element={

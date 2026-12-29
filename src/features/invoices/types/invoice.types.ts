@@ -29,6 +29,16 @@ export interface PurchaseInvoiceItem {
   line_total: string | number
 }
 
+export interface PurchaseInvoiceItemInput {
+  book_name: string
+  isbn?: string | null
+  quantity: number
+  mrp: string
+  discount_percent?: string
+  net_unit_price?: string | null
+  line_total?: string | null
+}
+
 export interface PurchaseInvoice {
   id: string
   publication_id: string
@@ -45,6 +55,25 @@ export interface PurchaseInvoice {
   created_at: string
   updated_at: string
   items: PurchaseInvoiceItem[]
+}
+
+export interface PurchaseInvoiceReviewUpdate {
+  invoice_number?: string | null
+  invoice_date?: string | null
+  tax_amount?: string | null
+  notes?: string | null
+  mark_confirmed?: boolean
+  items?: PurchaseInvoiceItemInput[] | null
+}
+
+export type PurchaseInvoiceConfirmPayload =
+  Omit<PurchaseInvoiceReviewUpdate, "mark_confirmed"> & {
+    mark_confirmed: true
+  }
+
+export interface InvoicePdfDownload {
+  blob: Blob
+  document: InvoiceDocument
 }
 
 export interface ExtractInvoiceRequest {

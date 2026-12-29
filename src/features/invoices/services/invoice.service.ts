@@ -2,7 +2,10 @@ import { api } from "@/lib/axios"
 import type {
   ExtractInvoiceRequest,
   InvoiceDocument,
+  InvoicePdfDownload,
+  PurchaseInvoiceConfirmPayload,
   PurchaseInvoice,
+  PurchaseInvoiceReviewUpdate,
   RecentInvoiceUpload,
 } from "@/features/invoices/types/invoice.types"
 
@@ -39,6 +42,40 @@ export async function extractUploadedInvoice(payload: ExtractInvoiceRequest) {
 
 export async function getPurchaseInvoiceById(invoiceId: string) {
   const { data } = await api.get<PurchaseInvoice>(`/purchase-invoices/${invoiceId}`)
+  return data
+}
+
+export async function getInvoicePdfBlob(documentId: string): Promise<InvoicePdfDownload> {
+  const [documentResponse, pdfResponse] = await Promise.all([
+    api.get<InvoiceDocument>(`/documents/${documentId}`),
+    api.get<Blob>(`/documents/${documentId}/download`, { responseType: "blob" }),
+  ])
+
+  return {
+    document: documentResponse.data,
+    blob: pdfResponse.data,
+  }
+}
+
+export async function updateExtractedInvoice(
+  invoiceId: string,
+  payload: PurchaseInvoiceReviewUpdate
+) {
+  const { data } = await api.patch<PurchaseInvoice>(
+    `/purchase-invoices/${invoiceId}/review`,
+    { ...payload, mark_confirmed: false }
+  )
+  return data
+}
+
+export async function confirmInvoice(
+  invoiceId: string,
+  payload: PurchaseInvoiceConfirmPayload
+) {
+  const { data } = await api.patch<PurchaseInvoice>(
+    `/purchase-invoices/${invoiceId}/review`,
+    payload
+  )
   return data
 }
 

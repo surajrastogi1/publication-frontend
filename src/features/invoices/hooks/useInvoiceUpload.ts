@@ -2,19 +2,13 @@ import axios from "axios"
 import { useState } from "react"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
+import { invoiceQueryKeys } from "@/features/invoices/query-keys"
 import {
   extractUploadedInvoice,
-  getPurchaseInvoiceById,
   getRecentInvoiceUploads,
   uploadInvoicePdf,
 } from "@/features/invoices/services/invoice.service"
 import type { ExtractInvoiceRequest } from "@/features/invoices/types/invoice.types"
-
-export const invoiceQueryKeys = {
-  all: ["invoices"] as const,
-  detail: (invoiceId: string) => [...invoiceQueryKeys.all, "detail", invoiceId] as const,
-  recentUploads: ["documents", "recent-uploads", "purchase_pdf"] as const,
-}
 
 function uploadErrorMessage(error: unknown) {
   if (axios.isAxiosError(error)) {
@@ -91,13 +85,5 @@ export function useRecentInvoiceUploads() {
     queryKey: invoiceQueryKeys.recentUploads,
     queryFn: getRecentInvoiceUploads,
     staleTime: 30_000,
-  })
-}
-
-export function usePurchaseInvoice(invoiceId: string) {
-  return useQuery({
-    queryKey: invoiceQueryKeys.detail(invoiceId),
-    queryFn: () => getPurchaseInvoiceById(invoiceId),
-    enabled: invoiceId.length > 0,
   })
 }
