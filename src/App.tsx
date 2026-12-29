@@ -7,8 +7,13 @@ import { LoginPage } from "@/features/auth/pages/LoginPage"
 import { UnauthorizedPage } from "@/features/auth/pages/UnauthorizedPage"
 import { NotFoundPage } from "@/pages/NotFoundPage"
 import { PlaceholderPage } from "@/pages/PlaceholderPage"
+import { DistributorDetailPage } from "@/features/distributors/pages/DistributorDetailPage"
+import { DistributorsPage } from "@/features/distributors/pages/DistributorsPage"
 import { PublicationDetailPage } from "@/features/publications/pages/PublicationDetailPage"
 import { PublicationsPage } from "@/features/publications/pages/PublicationsPage"
+import { SeriesPage } from "@/features/series/pages/SeriesPage"
+import { InvoiceUploadPage } from "@/features/invoices/pages/InvoiceUploadPage"
+import { InvoiceReviewPlaceholderPage } from "@/features/invoices/pages/InvoiceReviewPlaceholderPage"
 import { ProtectedRoute } from "@/routes/ProtectedRoute"
 import { PublicOnlyRoute } from "@/routes/PublicOnlyRoute"
 
@@ -31,7 +36,11 @@ const pageDescriptions: Record<string, string> = {
 }
 
 const pages = navGroups.flatMap((group) => group.items)
-  .filter((page) => page.href !== "/dashboard" && page.href !== "/publications")
+  .filter((page) => page.href !== "/dashboard"
+    && page.href !== "/publications"
+    && page.href !== "/distributors"
+    && page.href !== "/series"
+    && page.href !== "/invoices/upload")
 
 function App() {
   return (
@@ -53,6 +62,11 @@ function App() {
           />
           <Route path="publications" element={<PublicationsPage />} />
           <Route path="publications/:publicationId" element={<PublicationDetailPage />} />
+          <Route path="distributors" element={<DistributorsPage />} />
+          <Route path="distributors/:distributorId" element={<DistributorDetailPage />} />
+          <Route path="series" element={<SeriesPage />} />
+          <Route path="invoices/upload" element={<InvoiceUploadPage />} />
+          <Route path="invoices/review/:invoiceId" element={<InvoiceReviewPlaceholderPage />} />
           {pages.map((page) => (
             <Route
               element={

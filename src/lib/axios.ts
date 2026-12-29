@@ -31,6 +31,10 @@ export function setAuthRefreshHandler(handler: AuthRefreshHandler) {
 }
 
 api.interceptors.request.use((config) => {
+  if (typeof FormData !== "undefined" && config.data instanceof FormData) {
+    config.headers.delete("Content-Type")
+  }
+
   const accessToken = getAccessToken()
 
   if (accessToken && !config._skipAuthHeader) {

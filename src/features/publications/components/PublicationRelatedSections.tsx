@@ -1,5 +1,6 @@
+import { useState } from "react"
 import { Link } from "react-router-dom"
-import { AlertCircle, Layers, Receipt, RefreshCw } from "lucide-react"
+import { AlertCircle, Layers, Plus, Receipt, RefreshCw } from "lucide-react"
 import { Badge } from "@/components/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/card"
@@ -7,6 +8,8 @@ import { EmptyState } from "@/components/common/EmptyState"
 import { StatusBadge, type StatusVariant } from "@/components/common/StatusBadge"
 import { TableSkeleton } from "@/components/common/LoadingSkeleton"
 import { DataTable, type DataTableColumn } from "@/components/tables/DataTable"
+import { SeriesFormDialog } from "@/features/series/components/SeriesFormDialog"
+import { useCreateSeries } from "@/features/series/hooks/useSeries"
 import {
   usePublicationPurchaseInvoices,
   usePublicationSeries,
@@ -60,8 +63,16 @@ function SectionError({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-function SeriesSection({ publicationId }: { publicationId: string }) {
+function SeriesSection({
+  publicationId,
+  publicationName,
+}: {
+  publicationId: string
+  publicationName: string
+}) {
   const { data, isError, isLoading, refetch } = usePublicationSeries(publicationId)
+  const createSeriesMutation = useCreateSeries()
+  const [addSeriesOpen, setAddSeriesOpen] = useState(false)
   const columns: DataTableColumn<PublicationSeries>[] = [
     {
       header: "Series",
@@ -84,9 +95,23 @@ function SeriesSection({ publicationId }: { publicationId: string }) {
           <CardTitle>Associated series</CardTitle>
           <CardDescription>Series belonging to this publication.</CardDescription>
         </div>
-        <Button render={<Link to="/series" />} size="sm" variant="outline">
-          Manage series
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={() => setAddSeriesOpen(true)}
+            size="sm"
+            variant="default"
+          >
+            <Plus aria-hidden="true" />
+            Add series
+          </Button>
+          <Button
+            render={<Link to={`/series?publication_id=${encodeURIComponent(publicationId)}`} />}
+            size="sm"
+            variant="outline"
+          >
+            Manage series
+          </Button>
+        </div>
       </CardHeader>
       <CardContent className="pt-0">
         {isLoading ? (
@@ -109,6 +134,18 @@ function SeriesSection({ publicationId }: { publicationId: string }) {
           />
         )}
       </CardContent>
+      <SeriesFormDialog
+        key={addSeriesOpen ? "open" : "closed"}
+        initialPublicationId={publicationId}
+        initialPublicationName={publicationName}
+        onOpenChange={setAddSeriesOpen}
+        onSubmit={async (payload, existingSeries) => {
+          if (existingSeries) return
+          await createSeriesMutation.mutateAsync(payload)
+        }}
+        open={addSeriesOpen}
+        series={null}
+      />
     </Card>
   )
 }
@@ -178,10 +215,16 @@ function PurchaseInvoicesSection({ publicationId }: { publicationId: string }) {
   )
 }
 
-export function PublicationRelatedSections({ publicationId }: { publicationId: string }) {
+export function PublicationRelatedSections({
+  publicationId,
+  publicationName,
+}: {
+  publicationId: string
+  publicationName: string
+}) {
   return (
     <div className="grid gap-6 xl:grid-cols-2">
-      <SeriesSection publicationId={publicationId} />
+      <SeriesSection publicationId={publicationId} publicationName={publicationName} />
       <PurchaseInvoicesSection publicationId={publicationId} />
     </div>
   )

@@ -23,7 +23,9 @@ function getBreadcrumbs(pathname: string): BreadcrumbItem[] {
     .find((item) => item.href === pathname)
 
   if (pathname.startsWith("/invoices/")) {
-    const pageLabel = navItem?.label ?? humanizeSegment(pathname.split("/").at(-1) ?? "Invoices")
+    const pageLabel = pathname.startsWith("/invoices/review/")
+      ? "Review invoice"
+      : navItem?.label ?? humanizeSegment(pathname.split("/").at(-1) ?? "Invoices")
     return [
       { label: "Dashboard", href: "/dashboard" },
       { label: "Invoices" },
@@ -36,6 +38,14 @@ function getBreadcrumbs(pathname: string): BreadcrumbItem[] {
       { label: "Dashboard", href: "/dashboard" },
       { label: "Publications", href: "/publications" },
       { label: "Publication details" },
+    ]
+  }
+
+  if (pathname.startsWith("/distributors/")) {
+    return [
+      { label: "Dashboard", href: "/dashboard" },
+      { label: "Distributors", href: "/distributors" },
+      { label: "Distributor details" },
     ]
   }
 

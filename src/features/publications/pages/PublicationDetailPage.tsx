@@ -134,7 +134,10 @@ export function PublicationDetailPage() {
         </CardContent>
       </Card>
 
-      <PublicationRelatedSections publicationId={publication.id} />
+      <PublicationRelatedSections
+        publicationId={publication.id}
+        publicationName={publication.name}
+      />
 
       <PublicationFormDialog
         key={`${publication.id}-${formOpen}`}
