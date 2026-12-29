@@ -14,6 +14,7 @@ import { PublicationsPage } from "@/features/publications/pages/PublicationsPage
 import { SeriesPage } from "@/features/series/pages/SeriesPage"
 import { InvoiceUploadPage } from "@/features/invoices/pages/InvoiceUploadPage"
 import { InvoiceReviewPage } from "@/features/invoices/pages/InvoiceReviewPage"
+import { DiscountsPage } from "@/features/discounts/pages/DiscountsPage"
 import { ProtectedRoute } from "@/routes/ProtectedRoute"
 import { PublicOnlyRoute } from "@/routes/PublicOnlyRoute"
 
@@ -32,6 +33,7 @@ const pageDescriptions: Record<string, string> = {
   "/invoices/sales": "Review distributor sales invoices.",
   "/ledgers": "Review publication payables and distributor receivables.",
   "/payments": "Record and review payments.",
+  "/discounts": "Preview sale pricing and gross margins.",
   "/reports": "Review billing and ledger reports.",
 }
 
@@ -40,7 +42,8 @@ const pages = navGroups.flatMap((group) => group.items)
     && page.href !== "/publications"
     && page.href !== "/distributors"
     && page.href !== "/series"
-    && page.href !== "/invoices/upload")
+    && page.href !== "/invoices/upload"
+    && page.href !== "/discounts")
 
 function App() {
   return (
@@ -67,6 +70,7 @@ function App() {
           <Route path="series" element={<SeriesPage />} />
           <Route path="invoices/upload" element={<InvoiceUploadPage />} />
           <Route path="invoices/review/:invoiceId" element={<InvoiceReviewPage />} />
+          <Route path="discounts" element={<DiscountsPage />} />
           {pages.map((page) => (
             <Route
               element={

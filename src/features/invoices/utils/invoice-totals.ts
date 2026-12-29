@@ -62,13 +62,15 @@ export function calculateInvoiceTotals(items: InvoicePreviewLine[], taxAmount: s
 }
 
 export function formatCentsAsInr(cents: bigint) {
-  const rupees = cents / 100n
-  const paise = (cents % 100n).toString().padStart(2, "0")
+  const isNegative = cents < 0n
+  const absoluteCents = isNegative ? -cents : cents
+  const rupees = absoluteCents / 100n
+  const paise = (absoluteCents % 100n).toString().padStart(2, "0")
   const formattedRupees = new Intl.NumberFormat("en-IN", {
     style: "currency",
     currency: "INR",
     maximumFractionDigits: 0,
   }).format(rupees)
 
-  return `${formattedRupees}.${paise}`
+  return `${isNegative ? "-" : ""}${formattedRupees}.${paise}`
 }

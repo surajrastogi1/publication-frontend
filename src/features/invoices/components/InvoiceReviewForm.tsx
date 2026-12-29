@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ConfirmDialog } from "@/components/common/ConfirmDialog"
 import { Input } from "@/components/input"
 import { StatusBadge } from "@/components/common/StatusBadge"
+import { GrossMarginPreviewCard } from "@/features/discounts/components/GrossMarginPreviewCard"
 import { useConfirmInvoice, useUpdateExtractedInvoice } from "@/features/invoices/hooks/useInvoiceReview"
 import { ExtractedLineItemsEditor } from "@/features/invoices/components/ExtractedLineItemsEditor"
 import { InvoiceTotalsSummary } from "@/features/invoices/components/InvoiceTotalsSummary"
@@ -259,6 +260,11 @@ export function InvoiceReviewForm({ invoice, form }: InvoiceReviewFormProps) {
           </Card>
         )}
       </form>
+
+      <GrossMarginPreviewCard
+        hasItems={invoice.items.length > 0}
+        purchaseInvoiceId={invoice.id}
+      />
 
       <ConfirmDialog
         confirmLabel="Confirm invoice"

@@ -7,6 +7,7 @@ import {
   FileUp,
   Layers,
   LayoutDashboard,
+  Percent,
   Receipt,
   Users,
   type LucideIcon,
@@ -49,6 +50,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { label: "Ledgers", href: "/ledgers", icon: BookText },
       { label: "Payments", href: "/payments", icon: CreditCard },
+      { label: "Discounts & Margins", href: "/discounts", icon: Percent },
       { label: "Reports", href: "/reports", icon: BarChart3 },
     ],
   },
