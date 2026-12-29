@@ -29,6 +29,11 @@ const DashboardPage = lazy(() =>
     .then((module) => ({ default: module.DashboardPage }))
 )
 
+const ReportsPage = lazy(() =>
+  import("@/features/reports/pages/ReportsPage")
+    .then((module) => ({ default: module.ReportsPage }))
+)
+
 const pageDescriptions: Record<string, string> = {
   "/dashboard": "Overview of publication billing activity.",
   "/publications": "Manage the publications whose invoices and titles you track.",
@@ -53,7 +58,8 @@ const pages = navGroups.flatMap((group) => group.items)
     && page.href !== "/invoices/sales"
     && page.href !== "/ledgers"
     && page.href !== "/payments"
-    && page.href !== "/discounts")
+    && page.href !== "/discounts"
+    && page.href !== "/reports")
 
 function App() {
   return (
@@ -87,6 +93,14 @@ function App() {
           <Route path="ledgers" element={<LedgersPage />} />
           <Route path="payments" element={<PaymentsPage />} />
           <Route path="discounts" element={<DiscountsPage />} />
+          <Route
+            path="reports"
+            element={
+              <Suspense fallback={<CardSkeleton />}>
+                <ReportsPage />
+              </Suspense>
+            }
+          />
           {pages.map((page) => (
             <Route
               element={

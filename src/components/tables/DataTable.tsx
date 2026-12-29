@@ -2,6 +2,7 @@ import type { ReactNode } from "react"
 import {
   Table,
   TableBody,
+  TableFooter,
   TableCell,
   TableHead,
   TableHeader,
@@ -22,6 +23,7 @@ type DataTableProps<T> = {
   isLoading?: boolean
   emptyMessage?: string
   emptyState?: ReactNode
+  footer?: ReactNode
   onRowClick?: (row: T) => void
   getRowId?: (row: T) => string
 }
@@ -32,6 +34,7 @@ export function DataTable<T>({
   isLoading = false,
   emptyMessage = "No records found.",
   emptyState,
+  footer,
   onRowClick,
   getRowId,
 }: DataTableProps<T>) {
@@ -73,6 +76,7 @@ export function DataTable<T>({
           </TableRow>
         ))}
       </TableBody>
+      {footer ? <TableFooter>{footer}</TableFooter> : null}
     </Table>
   )
 }

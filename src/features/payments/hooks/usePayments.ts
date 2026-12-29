@@ -63,6 +63,7 @@ export function useCreatePayment() {
         queryClient.invalidateQueries({ queryKey: distributorQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: publicationQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: ["reports"] }),
       ])
       toast.success("Payment recorded and added to the party ledger.")
     },

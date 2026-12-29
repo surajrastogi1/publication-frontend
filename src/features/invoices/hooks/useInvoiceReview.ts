@@ -63,6 +63,7 @@ export function useUpdateExtractedInvoice() {
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.recentUploads }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: ["reports"] }),
         queryClient.invalidateQueries({ queryKey: discountQueryKeys.previews() }),
         queryClient.invalidateQueries({ queryKey: publicationQueryKeys.all }),
       ])
@@ -86,6 +87,7 @@ export function useConfirmInvoice() {
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.recentUploads }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: ["reports"] }),
         queryClient.invalidateQueries({ queryKey: discountQueryKeys.previews() }),
         queryClient.invalidateQueries({ queryKey: publicationQueryKeys.all }),
       ])

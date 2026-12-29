@@ -102,6 +102,7 @@ export function useCreateSalesInvoice() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: invoiceQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: ["dashboard"] }),
+        queryClient.invalidateQueries({ queryKey: ["reports"] }),
         queryClient.invalidateQueries({ queryKey: publicationQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: distributorQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: ["ledgers"] }),
